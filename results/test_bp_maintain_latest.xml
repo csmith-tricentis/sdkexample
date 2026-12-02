@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="39.920" timestamp="2026-12-01T19:19:31.096861-05:00" hostname="TRI-LJN370G720"><testcase classname="test_bp_maintain" name="test_maintain_business_partner_without_saving" time="39.902" /></testsuite></testsuites>
