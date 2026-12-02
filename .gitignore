@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+scan_failed_*.txt
+scan_*.txt
+*.whl
+.claude/settings.local.json
+.env
