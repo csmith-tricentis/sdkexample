@@ -7,3 +7,4 @@ scan_*.txt
 *.whl
 .claude/settings.local.json
 .env
+results/
