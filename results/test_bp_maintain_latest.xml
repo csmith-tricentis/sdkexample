@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="84.247" timestamp="2026-12-02T17:17:38.983181-05:00" hostname="TRI-LJN370G720"><testcase classname="test_bp_maintain" name="test_maintain_business_partner_without_saving" time="83.691"><failure message="RuntimeError: TimeoutError: open(): BusinessPartner-create did not finish opening in 59803 ms: no app is shown yet. A longer timeout waits longer; timeout=0 does not wait at all.">tb = &lt;tricentis_automation.Session object at 0x1052decc0&gt;
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="28.793" timestamp="2026-12-02T17:23:09.091724-05:00" hostname="TRI-LJN370G720"><testcase classname="test_bp_maintain" name="test_maintain_business_partner_without_saving" time="28.239"><failure message="RuntimeError: HostError: page.javascript: JavaScript error: TypeError: Cannot read properties of null (reading 'click')">tb = &lt;tricentis_automation.Session object at 0x103cd4b90&gt;
 
     def test_maintain_business_partner_without_saving(tb):
         with tb.step("Log on to the SAP Fiori launchpad as user03"):
@@ -11,13 +11,22 @@
             time.sleep(5)  # give the browser time to finish logging in
     
         with tb.step("Open the app Maintain Business Partner: the Maintain Business Partner view is displayed"):
-&gt;           tb.open(BP_APP)
+            page = tb.web.page()
+            search = page.textbox(id="searchFieldInShell-input-inner", steering=CC)
+            try:
+                search.verify("True", prop="Visible", timeout=0)   # already open? then do not open it again
+            except Exception:
+                guarded(tb, "bp_open_search", lambda: page.button(params={"ApiType": "sap.esh.search.ui.controls.SearchButton"}, id="searchFieldInShell-button", steering=CC).click())
+            guarded(tb, "bp_search", lambda: search.input(APP, then="ENTER"))
+            # two tiles carry this name and their ids change per session: click the first one by its title
+            time.sleep(8)  # wait for the search results (two tiles match, so a verify on the tile would be ambiguous)
+&gt;           page.javascript(f"document.querySelector('[title=\"{APP}\"]').click(); return ''")
 
-test_bp_maintain.py:50: 
+test_bp_maintain.py:59: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-.venv/lib/python3.12/site-packages/tricentis_automation/__init__.py:10318: in open
-    return typing.cast(None, jsii.invoke(self, "open", [url, options]))
-                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/tricentis_automation/__init__.py:45777: in javascript
+    return typing.cast(builtins.str, jsii.invoke(self, "javascript", [script]))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 .venv/lib/python3.12/site-packages/jsii/_kernel/__init__.py:147: in wrapped
     return _recursize_dereference(kernel, fn(kernel, *args, **kwargs))
                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -34,8 +43,8 @@ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = &lt;jsii._kernel.providers.process._NodeProcess object at 0x10eaa98e0&gt;
-request = _CompleteRequest(complete=CompleteRequest(cbid='jsii::callback::20146', err=None, result={'$jsii.struct': {'fqn': 'tricentis-automation-sdk.CallSite', 'data': {'folders': [], 'file': 'test_bp_maintain.py', 'line': 50}}}))
+self = &lt;jsii._kernel.providers.process._NodeProcess object at 0x104a257c0&gt;
+request = _CompleteRequest(complete=CompleteRequest(cbid='jsii::callback::20009', err=None, result={'$jsii.struct': {'fqn': 'tricentis-automation-sdk.CallSite', 'data': {'folders': [], 'file': 'test_bp_maintain.py', 'line': 59}}}))
 response_type = &lt;class 'jsii._kernel.types.InvokeResponse'&gt;
 
     def send(
@@ -68,6 +77,6 @@ response_type = &lt;class 'jsii._kernel.types.InvokeResponse'&gt;
             if resp.name == ErrorType.JSII_FAULT.value:
                 raise JSIIError(resp.error) from JavaScriptError(resp.stack)
 &gt;           raise RuntimeError(resp.error) from JavaScriptError(resp.stack)
-E           RuntimeError: TimeoutError: open(): BusinessPartner-create did not finish opening in 59803 ms: no app is shown yet. A longer timeout waits longer; timeout=0 does not wait at all.
+E           RuntimeError: HostError: page.javascript: JavaScript error: TypeError: Cannot read properties of null (reading 'click')
 
 .venv/lib/python3.12/site-packages/jsii/_kernel/providers/process.py:359: RuntimeError</failure></testcase></testsuite></testsuites>
