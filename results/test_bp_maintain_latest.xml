@@ -1,1 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="53.719" timestamp="2026-12-10T15:17:41.637118-05:00" hostname="TRI-LJN370G720"><testcase classname="test_bp_maintain" name="test_maintain_business_partner_without_saving" time="53.703" /></testsuite></testsuites>
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.870" timestamp="2026-12-14T17:16:50.427795-05:00" hostname="TRI-LJN370G720"><testcase classname="test_bp_maintain" name="test_maintain_business_partner_without_saving" time="1.838"><failure message="AttributeError: 'Session' object has no attribute 'step'. Did you mean: 'steps'?">tb = &lt;tricentis_automation.Session object at 0x10766e3f0&gt;
+
+    def test_maintain_business_partner_without_saving(tb):
+&gt;       with tb.step("Log on to the SAP Fiori launchpad as user03"):
+             ^^^^^^^
+E       AttributeError: 'Session' object has no attribute 'step'. Did you mean: 'steps'?
+
+test_bp_maintain.py:40: AttributeError</failure></testcase></testsuite></testsuites>
