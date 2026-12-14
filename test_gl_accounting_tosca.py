@@ -68,7 +68,7 @@ def open_app(tb, header):
 def test_general_ledger_read_only_review(tb):
     page = tb.web.page()
 
-    with tb.step("Log on to the SAP Fiori launchpad as a General Ledger Accountant"):
+    with tb.group("Log on to the SAP Fiori launchpad as a General Ledger Accountant"):
         tb.open(LAUNCHPAD)
         page = tb.web.page()
         page.textbox(id="USERNAME_FIELD-inner").input(os.environ["FIORI_USER"])
@@ -76,13 +76,13 @@ def test_general_ledger_read_only_review(tb):
         page.button(id="LOGIN_LINK").click()
         guarded(tb, "launchpad", lambda: page.textbox(id="searchFieldInShell-input-inner", steering=CC).verify("True", prop="Visible", timeout=45000))
 
-    with tb.step("Search the launchpad for Display G/L Account"):
+    with tb.group("Search the launchpad for Display G/L Account"):
         time.sleep(5)  # give the browser time to finish logging in
         page = tb.web.page()
         guarded(tb, "click_search", lambda: page.button(params={"ApiType": "sap.esh.search.ui.controls.SearchButton"}, id="searchFieldInShell-button", steering=CC).click())
         guarded(tb, "type_search", lambda: page.textbox(id="searchFieldInShell-input-inner", steering=CC).input("Display G/L Account"))
 
-    with tb.step("Display G/L Account Balances: balances of account 10010000 are shown"):
+    with tb.group("Display G/L Account Balances: balances of account 10010000 are shown"):
         tb.open(LAUNCHPAD + "#GLAccount-displayBalances")
         page = tb.web.page()
         f = BAL + "listReportFilter-filterItemControl_BASIC-"
@@ -94,7 +94,7 @@ def test_general_ledger_read_only_review(tb):
         table = page.table(id="fin.gl.accountbalances.display.ext.fragment.BalanceTab--fin-gl-accountbalances-display-balances-table")
         guarded(tb, "balances_result", lambda: table.verify("*" + BALANCE_ACCOUNT + "*", prop="InnerText"))
 
-    with tb.step("Manage Journal Entries: journal entries of company code 1710 are listed"):
+    with tb.group("Manage Journal Entries: journal entries of company code 1710 are listed"):
         tb.open(LAUNCHPAD + "#AccountingDocument-manageV2")
         page = tb.web.page()
         guarded(tb, "journal_entries", lambda: (
@@ -102,7 +102,7 @@ def test_general_ledger_read_only_review(tb):
             page.button(id=JE + "listReportFilter-btnGo").click()))
         guarded(tb, "journal_entries_result", lambda: page.table(id=JE + "responsiveTable-Standard").verify("*" + COMPANY_CODE + "*", prop="InnerText"))
 
-    with tb.step("Display Line Item Entry: open items of account 11001010 are listed"):
+    with tb.group("Display Line Item Entry: open items of account 11001010 are listed"):
         page = open_app(tb, "Display Line Item Entry")
         guarded(tb, "line_item_entry", lambda: (
             page.combobox(id=LIE + "fin.gl.entryview.display.sfb.clearingStatusFilter-select").select(["Open Items"]),
@@ -110,7 +110,7 @@ def test_general_ledger_read_only_review(tb):
             page.textbox(id=LIE + "listReportFilter-filterItemControl_BASIC-GLAccount-inner").input(OPEN_ITEM_ACCOUNT),
             page.button(id=LIE + "listReportFilter-btnGo").click()))
 
-    with tb.step("Display Line Items in General Ledger: the same open items are listed"):
+    with tb.group("Display Line Items in General Ledger: the same open items are listed"):
         page = open_app(tb, "Display Line Items in General Ledger")
         guarded(tb, "line_items_gl", lambda: (
             page.combobox(id=GLV + "sfb.SSselect").select(["Open Items"]),
@@ -118,7 +118,7 @@ def test_general_ledger_read_only_review(tb):
             page.textbox(id=GLV + "smartfilterbar-filterItemControl_BASIC-GLAccount-inner").input(OPEN_ITEM_ACCOUNT),
             page.button(id=GLV + "smartfilterbar-btnGo").click()))
 
-    with tb.step("Audit Journal: the compact journal and its checks are displayed"):
+    with tb.group("Audit Journal: the compact journal and its checks are displayed"):
         tb.open(LAUNCHPAD + "#AccountingJournalList-displayAuditJournal")
         page = tb.web.page()
         f = AJ + "SmartFilterBar-filterItemControl_BASIC-"
@@ -133,7 +133,7 @@ def test_general_ledger_read_only_review(tb):
             page.javascript("history.back(); return ''")
             page = tb.web.page()
 
-    with tb.step("Trial Balance: balances of company code 1710 are shown"):
+    with tb.group("Trial Balance: balances of company code 1710 are shown"):
         page = open_app(tb, "Trial Balance")
         guarded(tb, "trial_balance", lambda: (
             page.textbox(id="WD63-input", steering=CC).input(COMPANY_CODE, then="ENTER"),
