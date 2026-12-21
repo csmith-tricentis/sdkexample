@@ -1,10 +1,10 @@
 # sapui5-fiori: names, filter bars and result tables
 
-Read this when a name fails, or before you drive a list report, an analytical list page or a result table.
+Read this when a name fails, or when you drive a list report, an analytical list page or a result table.
 
 ## Scans, switches and reloads
 
-The `sapui5-fiori` pack ships with the SDK and is experimental (decision 0034). On a Fiori page, `scan()` in `tx run` (no filter: it lists everything, and a long result goes to a
+The `sapui5-fiori` pack ships as an independent graduated package (`tricentis-automation-pack-fiori`, active by default when installed; no experimental flag required). On a Fiori page, `scan()` in `tx run` (no filter: it lists everything, and a long result goes to a
 file you grep) lists the page as components first: one line each, with
 what it shows and its operations, then the other controls. The first line, `Pack     sapui5-fiori  (<floorplan>; ...)`, names the pack and
 the floorplan: it is a sign, not a control.
@@ -13,15 +13,14 @@ the floorplan: it is a sign, not a control.
   - Python: `from tricentis_automation.fiori import Fiori; f = Fiori(tb)`
   - C#: `using Tricentis.Automation.Fiori; var f = new Fiori(tb); f.Field("Supplier").Set("17300001");`
   - Java: `import com.tricentis.automation.fiori.*; Fiori f = new Fiori(tb); f.field("Supplier").set("17300001");`
-  - JS/TS: `import { fiori } from 'tricentis-automation-sdk'; const f = new fiori.Fiori(tb); f.field("Supplier").set("17300001");`
+  - JS/TS: `import { Fiori } from 'tricentis-automation-pack-fiori'; const f = new Fiori(tb); f.field("Supplier").set("17300001");`
 - A test never scans, and `f.<role>(name)` never needs one first: it resolves live against the page by the name a scan showed.
   Scan once per page to learn the names, then act. A missing, ambiguous, or wrong-role name fails with what was found and the right accessor.
 - One launchpad page keeps every app it opened alive, and every step's result, until the document loads again: scans get slower (a
   create page from 12 s to over 30 s) and after many apps or drafts the browser tab can crash. In `tx run`, `reload()` loads the
   document again and keeps the login; do it on a list page, not inside an unsaved draft (after it, Back does not work: open the app by
   URL). A scan that took over 15 s says so. A test that opens many apps can reload between them.
-- While components are off, a scan of a Fiori page prints one line naming this pack and the switches (`Pack     sapui5-fiori  (not listed: components are off; run ...)`), and nothing else about the scan changes. `tx skill install` writes this skill whether or not packs are on.
-- When packs are enabled, components are listed automatically; only if they are off do `tx experimental on` and `tx packs on` switch them on (`TX_EXPERIMENTAL=on` in a process does the first for that process). `Fiori(tb)` requires `tx experimental on` (or `TX_EXPERIMENTAL=on`) and fails with `ExperimentalOff` while experimental is off; `tb.component(name)` keeps working either way.
+- `tx packs` defaults to `on`. If you disabled packs (`tx packs off` or `TX_PACKS=-sapui5-fiori`), a scan prints one line naming the pack and `tx packs on` re-enables it; `Fiori(tb)` and `tb.component(name)` keep working either way. `tx skill install` installs or refreshes this skill whenever the pack is installed.
 
 ## Names
 - A field's line may end with `key <Name>` (for example `key PurchasingOrganization`): that name is the same in every session language, so
@@ -54,7 +53,7 @@ the floorplan: it is a sign, not a control.
   opens the value help, searches, picks the row whose columns (`column`, joined with `|`) show the texts (`text`), and confirms. A pick that
   fits several rows fails with them (a supplier is listed once per purchasing organization): name more columns.
 - **Range upper bound**: `f.field("Document Date").range_to("12/31/2026")`.
-- **Adapt Filters**: `f.adapt_filters().add("Created By")` opens Adapt Filters, shows the hidden filter field, and closes the dialog in one call;
+- **Adapt Filters**: `f.adapt_filters().add("Created By")` opens Adapt Filters, shows the hidden filter field, and closes the dialog in one call; it works on smart filter bars and on FE V4 (`sap.ui.mdc`) filter bars; `open()` followed by `f.dialog("Adapt Filters")` reads the dialog and `.action("Cancel").click()` leaves it.
   `f.adapt_filters().remove("Created By")` hides it the same way (do not call `.confirm()` after `.add()`/`.remove()`). A field the dialog does not offer fails with the list it does offer.
 
 ## Result tables: `growing_table` vs `virtual_grid`

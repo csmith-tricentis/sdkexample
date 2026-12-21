@@ -1,6 +1,6 @@
 # sapui5-fiori: Post General Journal Entries (`#AccountingDocument-postGLDocument`)
 
-Read this reference when a scan points here on the Post General Journal Entries app.
+Read this when a scan points here on the Post General Journal Entries app.
 
 ## Form and Line Items
 - Header fields (`Journal Entry Date`, `Posting Date`, `Journal Entry Type`, `Company Code`, `Transaction Currency`, `Header Text`) all steer with `f.field(name).set(...)`.

@@ -1,6 +1,6 @@
-/* The SAP APIs this browser's login can reach: run on any page of the SAP system, through TBox (tx js, VerifyJavaScriptResult):
-     tx js "$(cat .claude/skills/sapui5-fiori/references/sap-apis.js)"            lists the released APIs (V2 services, V4 service groups)
-     tx js "var check='API_MATERIAL_STOCK_SRV,API_PURCHASEORDER_2'; $(cat .claude/skills/sapui5-fiori/references/sap-apis.js)"
+/* The SAP APIs this browser's login can reach: run on any page of the SAP system, with tx javascript:
+     tx javascript "$(cat .claude/skills/sapui5-fiori/references/sap-apis.js)"            lists the released APIs (V2 services, V4 service groups)
+     tx javascript "var check='API_MATERIAL_STOCK_SRV,API_PURCHASEORDER_2'; $(cat .claude/skills/sapui5-fiori/references/sap-apis.js)" gitleaks:allow
                                                                                checks each one: on, not registered, or not allowed
    It uses the page's own SAP session (no password) and reads only. See data-apis.md next to it.
    No line comments in this file: a runner that joins the lines would cut the script. */
