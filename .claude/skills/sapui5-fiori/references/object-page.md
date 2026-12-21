@@ -1,6 +1,6 @@
 # sapui5-fiori: object pages, charts and T-accounts
 
-Read this before you read a display page: sections, header fields, charts, an analytical list page's View By, a T-account view.
+Read this when you read a display page: sections, header fields, charts, an analytical list page's View By, a T-account view.
 
 ## Object page
 - A section is accessed with `f.section("Items")`: `.open()` opens its tab; then `.count()`, `.headers()`, `.items()`, and `.read()`.

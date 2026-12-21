@@ -1,6 +1,6 @@
 # sapui5-fiori: create and edit pages, messages, blocking dialogs
 
-Read this before you fill a create or edit page (an object page in edit mode), add rows or save, and when a dialog or a refused save blocks you.
+Read this when you fill a create or edit page (an object page in edit mode), add rows or save, and when a dialog or a refused save blocks you.
 
 ## Create and edit pages (an object page in edit mode)
 - A header or form field takes `set()`: `f.field("Supplier").set("17300001")`. It is committed when `set()` leaves the field, so the save sees it.
@@ -17,9 +17,8 @@ Read this before you fill a create or edit page (an object page in edit mode), a
 - One cell is `Section/row.Column`: `f.field("Items/1.Material").read()` (on display as well as edit pages). A section toolbar button is named after the section: `f.action("Items/Create").click()`.
 - A section toolbar button that opens a menu (for example `Items/Create` offering item categories): click it, then the menu item by its
   text (`f.action("Items/Create").click(); f.action("Material").click()`). Sub-object item pages have their own fields and `f.action("Apply").click()`.
-  On a page with section Creates, a plain `f.action("Create").click()` targets the page footer's Create. After saving, a draft may open a confirmation dialog (`Warnings`): confirm via `f.dialog("Warnings").action("Create").click()`.
-- The save button is named as the page shows it (`f.action("Order").click()`). A click returns at once without waiting for what
-  it causes (a new page, a dialog, a refused save): the next `Fiori` call waits until the page has settled before it looks.
+- **Saving (preferred):** call `saved_title = f.save()` (or `f.save(action="Order")`). It clicks the page footer's Create/Save/Order/Post button, automatically confirms a `Warnings` dialog (`Save`, `Create`, `Continue`, or `OK`) when `confirm_warnings=True` (default), waits for OData V2/V4 draft activation and in-flight `fetch`/XHR requests to settle, and returns the settled `f.page_title()`.
+- To handle a save dialog manually instead: `f.action("Create").click()`, then confirm the dialog with the button label it shows (for example `f.dialog("Warnings").action("Save").click()` on FE V4 or `f.dialog("Warnings").action("Create").click()` on FE V2), then call `f.wait_ready()`.
 - A choice field (combo box, such as `Purchasing Doc. Type`) shows its text and options in the scan (`choice of 7: Dummy Purchase Order (DB) | ...`).
   `set()` takes an option's text, its key (`ENB`), or its text without the key (`Standard PO` matches `Standard PO (NB)`); an ambiguous or missing text fails with the options.
   When two options share display text, pick by key (`f.field("Plant").set("1710")`); `read()` returns the label with its key (`Plant 1 US (1710)`).
@@ -48,7 +47,5 @@ Read this before you fill a create or edit page (an object page in edit mode), a
 - A dialog in front of the page (an `Existing Draft` dialog with Resume, Discard, Cancel) is named in the failure of whatever you call:
   `a dialog is open and blocks the page: "Existing Draft": ...`. Pick its option: `f.dialog("Existing Draft").action("Discard").click()`. A failed
   `value_help(...)` closes its own dialog first.
-- `tb.open(url)` returns when the launchpad shows the app and UI5 is idle (up to 60 s, or `timeout=` ms; `timeout=0` does not wait), so the
-  next `Fiori` call needs no sleep or retry before it. It fails at once on the SAP Logon page.
-- A launchpad keeps an app with its last route: in a test, `tb.open(url, fresh=True)` (or `tb.web.reload()`) starts it clean. `exists(timeout=3000)`
-  waits that long for an optional control.
+- `f.login(url, user, Secret.from_env(...))` handles SAP Logon once and waits for UI5 + the target app to settle without double-loading the Launchpad.
+- A launchpad keeps an app with its last route: in a test, `f.open_app("SalesOrder-manageV2", fresh=True)` (or `tb.open(url, fresh=True)`) starts it clean. Wait for a page transition with `f.wait_ready()` or `target.verify(True, prop="Visible", timeout=30000)` (`target.exists()` checks immediately).
