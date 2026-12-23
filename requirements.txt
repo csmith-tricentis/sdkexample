@@ -1,2 +1,2 @@
-tricentis-automation-sdk==0.6.1654
-tricentis-automation-pack-fiori==0.3.11
+tricentis-automation-sdk==1.0.1724
+tricentis-automation-pack-fiori==0.3.14
