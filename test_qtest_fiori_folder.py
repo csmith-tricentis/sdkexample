@@ -140,8 +140,8 @@ def test_TC_912(tb):
 
     with tb.group("Enter G/L Account and Company Code details, then Go"):
         f.open_app("AccountingDocument-manageManualclearing", fresh=True)  # tile 'Clear G/L Accounts' (Manual Clearing)
+        f.field("Company Code").set(CLEARING_COMPANY_CODE)  # first: SDK 1.0 only accepts a G/L account the app suggests for this company code
         f.field("G/L Account").set(CLEARING_GL_ACCOUNT)
-        f.field("Company Code").set(CLEARING_COMPANY_CODE)
         f.go()
 
     with tb.group("Click on the right arrow of the first content row"):
