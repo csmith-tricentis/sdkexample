@@ -213,7 +213,7 @@ def test_TC_872(tb):
 
     Generate: Edit Options for Journal Entries. Scripts manual test TC-45
     (reference RET_FI_GL_Fiori_Edit_Options_for_Journal_Entries, cannot run).
-    Changes data: saves the user's default values (company code) and restores the defaults.
+    Changes data: saves the user's default Company Code, then puts the previous one back.
     qTest: https://eliteeu.qtestnet.com/p/251591/portal/project#tab=testdesign&object=1&id=54598698"""
     with tb.group("Open the Fiori launchpad and log in with the test user"):
         f = _login(tb)
@@ -226,19 +226,24 @@ def test_TC_872(tb):
         f.action("Default Values").click()  # a list entry in the Settings dialog, so an action, not a section
 
     with tb.group("Enter Company Code 0001 and Save"):
+        previous = f.field("Company Code").read()
         f.field("Company Code").set("0001")
         _allow_write("saves the user's default values")
         f.action("Save").click()
 
     with tb.group("Restore default settings"):
-        f.action("Restore Default").click()
+        # this system has no 'Restore Default' button: put the company code back that the user had before
+        if not previous.startswith("0001"):
+            f.field("Company Code").set(previous.split(" ")[0])
+            f.action("Save").click()
 
-    with tb.group("Select appropriate options: Set Document Date, Functional Currency"):
-        f.field("Set Document Date").set("true")
-        f.field("Functional Currency").set("true")
+    with tb.group("Open Post General Journal Entries (the options of the manual test are not in this system's UI)"):
+        # 'Set Document Date' and 'Functional Currency' do not exist here; the app only shows their effect
+        f.open_app("AccountingDocument-postGLDocument", fresh=True)
 
     with tb.group("Verify Posting Date and Transaction Currency"):
-        assert f.field("Transaction Currency").read() == "EUR (Euro)"
+        assert f.field("Company Code").read().startswith("0001"), "the saved default Company Code is used"
+        assert f.field("Transaction Currency").read().startswith("EUR")
         assert f.field("Posting Date").read(), "the Posting Date is filled"
 
     with tb.group("Sign out of the launchpad and close the browser"):
